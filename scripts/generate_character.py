@@ -296,13 +296,20 @@ def main():
                 continue
             ch = channel_of(g["Name"])
             if ch in color_targets:
+                old_tint = g["TintColor"]
                 g["TintColor"] = recolor_group(g["TintColor"], color_targets[ch], args.color_mode)
                 tb = g.get("TintBlackColor")
                 if tb and (tb["r"] or tb["g"] or tb["b"]):
+                    # 暗部基色按新旧 TintColor 的通道比值跟随缩放，否则重染后
+                    # TintBlack 仍是旧色，阴影/渐变区域与主色脱节。
+                    # 旧通道接近 0 时比值无意义，保留原值（缩放比为 1）。
                     tb = dict(tb)
-                    base = g["TintColor"]
+                    new_tint = g["TintColor"]
                     for k in ("r", "g", "b"):
-                        tb[k] = min(1.0, tb[k] * (base[k] / max(1e-4, base[k]))) if base[k] else 0.0
+                        old_v = old_tint.get(k) or 0.0
+                        new_v = new_tint.get(k) or 0.0
+                        ratio = new_v / old_v if old_v > 1e-4 else 1.0
+                        tb[k] = min(1.0, max(0.0, tb[k] * ratio))
                     g["TintBlackColor"] = tb
                 affected.setdefault(ch, set()).add(g["Name"])
         for ch, rgb in color_targets.items():
