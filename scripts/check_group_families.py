@@ -64,7 +64,7 @@ def resolve(path_arg):
 
 
 path = resolve(sys.argv[1] if len(sys.argv) > 1 else None)
-d = json.load(open(path, encoding="utf-8"))
+d = json.load(open(path, encoding="utf-8-sig"))  # 游戏写出的 JSON 带 BOM，与 load_character 一致
 groups = {g['Name']: g['TintColor'] for g in d.get('SlotGroups', [])}
 
 print(f'角色: {path}\n')
