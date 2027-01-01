@@ -7,7 +7,6 @@
 
 用法: python check_group_families.py <角色.json>
 """
-import json
 import os
 import sys
 
@@ -64,7 +63,9 @@ def resolve(path_arg):
 
 
 path = resolve(sys.argv[1] if len(sys.argv) > 1 else None)
-d = json.load(open(path, encoding="utf-8"))
+# 角色 JSON 由游戏写出，带 UTF-8 BOM；统一复用 common 的读取函数，别在这里自备一套
+# （同目录的 check_palette / build_catalog 等都走 ec.load_character）。
+d = ec.load_character(path)
 groups = {g['Name']: g['TintColor'] for g in d.get('SlotGroups', [])}
 
 print(f'角色: {path}\n')
